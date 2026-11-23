@@ -1,0 +1,24 @@
+# Runs the Chaos Carnival online server. Start it with: docker compose up -d --build
+#
+# Host networking lets the relay see players' real addresses and use a range of UDP ports without Docker's port
+# proxy in between. It works on Linux (the homelab). To change ports or limits, copy .env.example to .env.
+services:
+  server:
+    build: .
+    image: chaoscarnival-server:latest
+    container_name: chaoscarnival-server
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      HTTP_PORT: ${HTTP_PORT:-8080}
+      TUNNEL_PORT: ${TUNNEL_PORT:-7700}
+      GAME_PORTS: ${GAME_PORTS:-7701-7720}
+      SESSION_TIMEOUT: ${SESSION_TIMEOUT:-30s}
+      CLIENT_TIMEOUT: ${CLIENT_TIMEOUT:-60s}
+      MAX_SESSIONS_PER_IP: ${MAX_SESSIONS_PER_IP:-3}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
